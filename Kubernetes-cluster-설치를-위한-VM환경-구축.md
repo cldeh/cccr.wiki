@@ -97,5 +97,7 @@ Docker 설치가 완료되었는지 확인하기 위해 Hello-world 이미지를
 
 ##  kubeadm, kubelet, kubectl 설치하기
 
+https://kubernetes.io/releases/version-skew-policy/
+
 
 
