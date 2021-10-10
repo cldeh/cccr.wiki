@@ -88,7 +88,7 @@ stable repository를 등록해준다.
 > sudo apt-get update
 
 > sudo apt-get install docker-ce docker-ce-cli containerd.io
-​
+
 위 명령어를 입력하면 최신 버전이 설치된다.
 
 > sudo docker run hello-world
