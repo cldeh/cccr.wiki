@@ -83,7 +83,7 @@ Docker의 Official GPG Key를 등록해준다.
   "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu \
   $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 
-stable repository를 등록해준다.
+stable repository를 등록해준다. 위 명령어에서 arch=amd64 부분은 만약 arm에서 설치하게 된다면 amd가 아닌 arm으로 바꿔서 입력해야 한다.
 
 > sudo apt-get update
 
