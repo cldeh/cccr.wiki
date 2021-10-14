@@ -155,3 +155,13 @@ https://docs.projectcalico.org/getting-started/kubernetes/self-managed-onprem/on
 > curl https://docs.projectcalico.org/manifests/calico.yaml -O  
 kubectl apply -f calico.yaml
 
+## Worker Node 구성
+
+컨트롤 노드(마스터)의 kubeadm init 명령 실행시 출력된 토큰을 가지고 복제된 노드들을 연결
+
+> sudo kubeadm join 명령어 뒤에 토큰을 붙여넣기한다.  
+
+> kubectl get nodes
+- 위 명령어를 입력하면 노드의 NAME, STATUS, ROLES, AGE, VERSION가 보여질 것이다. 각 순서대로 노드의 이름, 현재 노드의 상태, 노드의 역할, 노드가 생성된 후 경과시간, 노드의 버전을 나타낸다.
+ kubectl 명령어를 입력하고 앞서 연결한 노드들이 제대로 연결되어있다면, STATUS에 Ready가 떠 있을 것이다. not Ready 가 나올 경우 잠시 기다려보고 시간이 꽤 지났음에도 Ready로 바뀌지 않는다면 재연결을 시도해보도록 하자.
+
