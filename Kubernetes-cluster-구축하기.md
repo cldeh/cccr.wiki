@@ -43,6 +43,10 @@ Docker 설치가 완료되었는지 확인하기 위해 Hello-world 이미지를
 
 ## kubeadm, kubelet, kubectl 설치하기
 
+- kubeadm : kubernetes cluster를 구축하기 위해 사용하는 툴.  
+- kubelet : cluster의 모든 머신에서 실행되며 Pod 및 컨테이너 시작 등의 작업을 수행하는 구성 요소.  
+- kubectl : cluster와 통신하는 커맨드라인 인터페이스 유틸.  
+
 https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/
 
 설치 전에 VM환경이 설치하기에 맞는 환경인지 검토한다.
@@ -121,4 +125,33 @@ sudo apt-mark hold kubelet kubeadm kubectl  (버전 고정)
 > kubelet --version  
 kubeadm version  
 kubectl version
+
+## Master 컴포넌트 구성 및 네트워크 환경구성
+
+> sudo kubeadm config images pull  
+> sudo kubeadm init --control-plane-endpoint ( ) --pod-network-cidr 192.168.0.0/16 --apiserver-advertise-address ( )
+- ip를 확인하고 명령어의 괄호를 지우고 그 자리에 ip를 써 넣도록 한다.
+
+### kubeadm init 명령실행시 master에 kubernetes 컴포넌트들이 생성된다. 출력 결과에서 위의 내용중 mkdir, cp, chown 명령을 kubernetes 관리자 계정(컨트롤노드)에서 실행한다.
+
+> mkdir -p $HOME/.kube  
+> sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config  
+> sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+### kubeadm init 명령 실행 결과 나오는 kubeadm join <토큰> 은 worker node가 master에 연결될 때 필요하므로 별도로 저장해두거나 메모해두도록 한다
+
+- 토큰은 kubeadm join 으로 시작되는 부분부터 찾으면 쉽게 찾을 수 있다.
+
+### Installing a Pod network add-on
+
+- 세팅할 클러스터에서 Pod가 서로 통신할 수 있도록 Pod 네트워크 애드온을 설치해야한다.
+
+ kubeadm을 통해 만들어진 클러스터는 CNI(Container Network Interface) 기반의 애드온을 요구하는데, 기본적으로 kubernetes에서 제공되는 kubenet이라는 네트워크 플러그인은 kubeadm을 통해 만들어진 클러스터에 맞지 않는다.
+
+ 때문에 CNI기반의 Pod network add-on 중 하나인 Calico를 설치하도록 한다. 다른 CNI 기반의 Pod network add-on가 있다면 그것을 사용해도 된다.
+
+https://docs.projectcalico.org/getting-started/kubernetes/self-managed-onprem/onpremises
+
+> curl https://docs.projectcalico.org/manifests/calico.yaml -O  
+kubectl apply -f calico.yaml
 
