@@ -163,7 +163,7 @@ kubectl apply -f calico.yaml
 
 > kubectl get nodes
 - 위 명령어를 입력하면 노드의 NAME, STATUS, ROLES, AGE, VERSION가 보여질 것이다. 각 순서대로 노드의 이름, 현재 노드의 상태, 노드의 역할, 노드가 생성된 후 경과시간, 노드의 버전을 나타낸다.  
- kubectl 명령어를 입력하고 앞서 연결한 노드들이 제대로 연결되어있다면, STATUS에 Ready가 나온다면 구축이 완료된 것이다. 혹여 not Ready 가 나올 경우 잠시 기다려보고 시간이 꽤 지났음에도 Ready로 바뀌지 않는다면 재연결을 시도해보도록 하자.
+ kubectl 명령어를 입력하고 앞서 연결한 노드들이 제대로 연결되어있다면, STATUS에 Ready가 나온다면 구축이 완료된 것이다. 혹여 NotReady 가 나올 경우 잠시 기다려보고 시간이 꽤 지났음에도 Ready로 바뀌지 않는다면 재연결을 시도해보도록 하자.
 
 ### kubeadm cluster upgrade
 
@@ -178,7 +178,7 @@ sudo kubeadm upgrade plan
 sudo kubeadm upgrade apply v1.18.19  
 
 - kubelet, kubectl upgrade
-sudo apt install -y --allow-change-held-packages kubectl=1.18.19-00 kubelet=1.18.19-00  
+> sudo apt install -y --allow-change-held-packages kubectl=1.18.19-00 kubelet=1.18.19-00  
 sudo systemctl daemon-reload  
 sudo systemctl restart kubelet  
 
@@ -194,4 +194,40 @@ sudo kubeadm upgrade node
 sudo systemctl daemon-reload  
 sudo systemctl restart kubelet  
 
-### 
+### Worker Node 삭제 및 추가
+
+worker node 제거
+
+- 삭제할 worker node에서
+> sudo -i  
+kubeadm reset  
+iptables -F && iptables -t nat -F && iptables -t mangle -F && iptables -X  
+ipvsadm -C  
+
+- control node로 이동
+> kubectl get nodes
+
+삭제 대상인 node가 NotReady가 되어 있으면 다음 명령어를 입력하여 삭제하면 된다.
+
+> kubectl delete nodes '삭제할 노드의 이름'
+
+worker node 추가
+
+- 추가하고자 하는 worker node에서
+
+token 값 확인
+> kubeadm token list  
+
+해쉬 값 확인
+> openssl x509 -pubkey -in /etc/kubernetes/pki/ca.crt | openssl rsa -pubin -outform der 2>/dev/null | openssl dgst -sha256 -hex | sed 's/^.* //'  
+
+token 만료로 token이 없을 때
+> kubeadm token create  
+
+token join
+kubeadm join <Kubernetes API Server:PORT> --token <Token 값> --discovery-token-ca-cert-hash sha256:**<Hash 값>**
+
+- control node에서 확인
+> kubectl get nodes
+
+추가하려는 노드가 NAME 목록에 있고 STATUS에 Ready가 떴다면 추가된 것.
