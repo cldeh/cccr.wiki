@@ -94,3 +94,31 @@ sed -i 's/^SELINUX=enforcing$/SELINUX=permissive/' /etc/selinux/config
 
 > sudo apt-get update  
 sudo apt-get install -y apt-transport-https ca-certificates curl
+
+### Download the Google Cloud public signing key
+
+> sudo curl -fsSLo /usr/share/keyrings/kubernetes-archive-keyring.gpg https://packages.cloud.google.com/apt/doc/apt-key.gpg
+
+- Vagrant를 사용해서 만들었을 때는 컨트롤노드만 처음부터 하고, 나머지는 여기부터 해도 되었지만, 노드를 따로따로 하나하나 만들었다면 모두 처음부터 해주어야 설치가 정상적으로 이루어졌다.
+
+### Add the Kubernetes apt repository
+
+> echo "deb [signed-by=/usr/share/keyrings/kubernetes-archive-keyring.gpg] https://apt.kubernetes.io/ kubernetes-xenial main" | sudo tee /etc/apt/sources.list.d/kubernetes.list
+
+### Update apt package index, install kubelet, kubeadm and kubectl, and pin their version
+
+> sudo apt-get update  
+sudo apt-get install -y kubelet kubeadm kubectl  (설치 명령어)  
+sudo apt-mark hold kubelet kubeadm kubectl  (버전 고정)
+
+- 설치할 때 kubelet, kubeadm, kubectl 옆에 =를 붙이고 원하는 버전을 쓰면 해당 버전으로 설치된다.
+
+- 최신 버전 확인
+> apt info kubelet kubeadm kubectl
+- 설치 가능한 버전 확인
+> apt-cache madison kubeadm
+- 설치한 버전 확인
+> kubelet --version  
+kubeadm version  
+kubectl version
+
