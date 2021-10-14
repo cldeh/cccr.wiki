@@ -140,7 +140,7 @@ kubectl version
 
 ### kubeadm init 명령 실행 결과 나오는 kubeadm join <토큰> 은 worker node가 master에 연결될 때 필요하므로 별도로 저장해두거나 메모해두도록 한다
 
-- 토큰은 kubeadm join 으로 시작되는 부분부터 찾으면 쉽게 찾을 수 있다.
+- 토큰은 kubeadm join 으로 시작되는 부분부터 찾으면 쉽게 찾을 수 있다. 또, 토큰은 생성 후, 24시간이 지나면 만료가 되므로 같은 명령어를 실행하여 새 토큰을 생성해야 한다.
 
 ### Installing a Pod network add-on
 
@@ -162,6 +162,36 @@ kubectl apply -f calico.yaml
 > sudo kubeadm join 명령어 뒤에 토큰을 붙여넣기한다.  
 
 > kubectl get nodes
-- 위 명령어를 입력하면 노드의 NAME, STATUS, ROLES, AGE, VERSION가 보여질 것이다. 각 순서대로 노드의 이름, 현재 노드의 상태, 노드의 역할, 노드가 생성된 후 경과시간, 노드의 버전을 나타낸다.
- kubectl 명령어를 입력하고 앞서 연결한 노드들이 제대로 연결되어있다면, STATUS에 Ready가 떠 있을 것이다. not Ready 가 나올 경우 잠시 기다려보고 시간이 꽤 지났음에도 Ready로 바뀌지 않는다면 재연결을 시도해보도록 하자.
+- 위 명령어를 입력하면 노드의 NAME, STATUS, ROLES, AGE, VERSION가 보여질 것이다. 각 순서대로 노드의 이름, 현재 노드의 상태, 노드의 역할, 노드가 생성된 후 경과시간, 노드의 버전을 나타낸다.  
+ kubectl 명령어를 입력하고 앞서 연결한 노드들이 제대로 연결되어있다면, STATUS에 Ready가 나온다면 구축이 완료된 것이다. 혹여 not Ready 가 나올 경우 잠시 기다려보고 시간이 꽤 지났음에도 Ready로 바뀌지 않는다면 재연결을 시도해보도록 하자.
 
+### kubeadm cluster upgrade
+
+control node에서 실행할 경우
+- 버전 확인
+> sudo apt-cache madison kubeadm | grep 1.18
+
+- kubeadm upgrade
+> sudo apt install -y --allow-change-held-packages kubeadm=1.18.19-00  
+sudo kubeadm version  
+sudo kubeadm upgrade plan  
+sudo kubeadm upgrade apply v1.18.19  
+
+- kubelet, kubectl upgrade
+sudo apt install -y --allow-change-held-packages kubectl=1.18.19-00 kubelet=1.18.19-00  
+sudo systemctl daemon-reload  
+sudo systemctl restart kubelet  
+
+worker node에서 실행할 경우
+
+- kubeadm upgrade
+> sudo apt install -y --allow-change-held-packages kubeadm=1.18.19-00  
+sudo kubeadm version  
+sudo kubeadm upgrade node  
+
+2)kubelet, kubectl upgrade
+> sudo apt install -y --allow-change-held-packages kubectl=1.18.19-00 kubelet=1.18.19-00  
+sudo systemctl daemon-reload  
+sudo systemctl restart kubelet  
+
+### 
