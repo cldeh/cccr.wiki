@@ -10,11 +10,11 @@ https://docs.docker.com/engine/install/ubuntu/
 
 > sudo apt-get update
 
-> sudo apt-get -y install \
-    apt-transport-https \
-    ca-certificates \
-    curl \
-    gnupg \
+> sudo apt-get install -y \  
+    apt-transport-https \  
+    ca-certificates \  
+    curl \  
+    gnupg \  
     lsb-release
 
 apt package index를 업데이트 하고 repository를 이용하기 위해 패키지를 설치.
