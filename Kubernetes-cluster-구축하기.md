@@ -142,6 +142,25 @@ kubectl version
 
 - 토큰은 kubeadm join 으로 시작되는 부분부터 찾으면 쉽게 찾을 수 있다. 또, 토큰은 생성 후, 24시간이 지나면 만료가 되므로 같은 명령어를 실행하여 새 토큰을 생성해야 한다.
 
+- kubeadm init 이 오류가 날 경우
+
+> mkdir /etc/docker  
+> cat <<EOF | sudo tee /etc/docker/daemon.json  
+{  
+  "exec-opts": ["native.cgroupdriver=systemd"],  
+  "log-driver": "json-file",  
+  "log-opts": {  
+    "max-size": "100m"    
+   },  
+  "storage-driver": "overlay2"  
+}  
+EOF
+
+위 명령어를 입력하고 kubeadm을 리셋하고 재부팅한 후 다시 init을 실행한다.
+> kubeadm reset  
+sudo reboot
+
+
 ### Installing a Pod network add-on
 
 - 세팅할 클러스터에서 Pod가 서로 통신할 수 있도록 Pod 네트워크 애드온을 설치해야한다.
